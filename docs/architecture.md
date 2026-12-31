@@ -6,6 +6,8 @@
 
 *(`architecture-diagram.svg` — a single self-contained image suitable for slides and documents)*
 
+*(`architecture-onepager.pptx` — the same architecture as a single editable PowerPoint slide)*
+
 ## Technical diagrams
 
 Rendered automatically by GitHub (Mermaid). See the [README](../README.md) for the
