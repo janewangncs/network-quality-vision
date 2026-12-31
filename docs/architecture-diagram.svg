@@ -15,14 +15,14 @@
   <rect width="1500" height="980" fill="url(#bg)"/>
 
   <!-- Title -->
-  <text x="60" y="68" font-size="28" font-weight="700" fill="#F1F5F9">MOE NetVision — Solution Architecture</text>
+  <text x="60" y="68" font-size="28" font-weight="700" fill="#F1F5F9">MOE Network Quality Visibility — Solution Architecture</text>
   <text x="60" y="96" font-size="15" fill="#94A3B8">Streaming network quality and application visibility for Singapore schools</text>
   <rect x="1206" y="44" width="234" height="30" rx="15" fill="#0F172A" stroke="#1E293B"/>
   <text x="1323" y="63" font-size="12" fill="#CBD5E1" text-anchor="middle">Prepared for MOE · December 2026</text>
 
   <!-- Stat chips -->
   <rect x="60" y="126" width="150" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
-  <text x="135" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">12 schools · 5 zones</text>
+  <text x="135" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">school · 5 zones</text>
   <rect x="224" y="126" width="160" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
   <text x="304" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">5 data source feeds</text>
   <rect x="398" y="126" width="236" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
@@ -44,7 +44,7 @@
 
   <rect x="76" y="399" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
   <text x="92" y="427" font-size="13" font-weight="600" fill="#E5E7EB">School directory</text>
-  <text x="92" y="447" font-size="11" fill="#94A3B8">12 schools · zones · geolocation</text>
+  <text x="92" y="447" font-size="11" fill="#94A3B8">school · zones · geolocation</text>
 
   <rect x="76" y="481" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
   <text x="92" y="509" font-size="13" font-weight="600" fill="#E5E7EB">ISP and inventory</text>
@@ -114,7 +114,7 @@
   <text x="920" y="603" font-size="11" fill="#64748B" text-anchor="middle">lineage across every table</text>
 
   <!-- ================= Column 4 : NetVision dashboard ================= -->
-  <text x="1290" y="220" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2" text-anchor="middle">NETVISION DASHBOARD</text>
+  <text x="1290" y="220" font-size="10.5" font-weight="700" fill="#22D3EE" letter-spacing="1.3" text-anchor="middle">NETWORK QUALITY VISIBILITY DASHBOARD</text>
 
   <rect x="1140" y="235" width="300" height="390" rx="12" fill="#0D1220" stroke="#1E293B"/>
   <rect x="1140" y="235" width="300" height="26" rx="12" fill="#111827"/>
@@ -123,7 +123,7 @@
   <circle cx="1172" cy="248" r="3.5" fill="#FBBF24"/>
   <circle cx="1186" cy="248" r="3.5" fill="#34D399"/>
   <rect x="1202" y="240" width="224" height="16" rx="8" fill="#0B0F19"/>
-  <text x="1212" y="252" font-size="9.5" fill="#64748B" font-family="'JetBrains Mono', monospace">netvision-dashboard</text>
+  <text x="1212" y="252" font-size="9.5" fill="#64748B" font-family="'JetBrains Mono', monospace">network-quality-visibility</text>
 
   <rect x="1152" y="272" width="88" height="44" rx="8" fill="#0F172A" stroke="#1E293B"/>
   <text x="1196" y="292" font-size="15" font-weight="700" fill="#F87171" text-anchor="middle">3/12</text>
@@ -199,5 +199,5 @@
   <text x="130" y="861" font-size="12" fill="#94A3B8">Idempotent ingestion with data-quality rules —</text>
   <text x="130" y="878" font-size="12" fill="#94A3B8">auto-scaling serverless compute</text>
 
-  <text x="750" y="952" font-size="11" fill="#475569" text-anchor="middle">MOE NetVision · Streaming network quality platform · December 2026</text>
+  <text x="750" y="952" font-size="11" fill="#475569" text-anchor="middle">MOE Network Quality Visibility · Streaming platform · December 2026</text>
 </svg>

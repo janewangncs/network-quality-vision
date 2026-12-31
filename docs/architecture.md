@@ -2,7 +2,7 @@
 
 ## Client-facing overview
 
-![NetVision solution architecture](architecture-diagram.svg)
+![Network Quality Visibility solution architecture](architecture-diagram.svg)
 
 *(`architecture-diagram.svg` — a single self-contained image suitable for slides and documents)*
 
