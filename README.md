@@ -97,8 +97,8 @@ databricks bundle deploy  --target prod
    `/api/dashboard` every 30 s. Acknowledge/Escalate actions write back to the
    `incident_actions` table.
 
-See `architecture.md` in the original project workspace for full design details,
-severity thresholds, and the operations runbook.
+See [docs/architecture.md](docs/architecture.md) for rendered architecture diagrams
+(end-to-end data flow, CI/CD pipeline, deployment targets, severity model).
 
 ## Notes
 
