@@ -1,0 +1,26 @@
+# NetVision Streaming Ingestion — bronze/silver/gold medallion pipeline.
+# Auto Loader streaming tables ingest telemetry / app-traffic / incident /
+# directory / inventory files from the telemetry_stream volume; silver tables
+# enforce expectations; gold MVs serve the dashboard app.
+
+resources:
+  pipelines:
+    netvision_ingestion:
+      name: NetVision Streaming Ingestion
+
+      catalog: ${var.catalog}
+      target: ${var.schema}
+
+      root_path: ../src/pipelines/netvision_ingestion
+      libraries:
+        - glob:
+            include: ../src/pipelines/netvision_ingestion/transformations/**
+
+      serverless: true
+      photon: true
+
+      # Triggered every 5 minutes by the NetVision Pipeline Refresh job;
+      # keep this false (a backing schedule is used, not continuous mode).
+      continuous: false
+
+      channel: current

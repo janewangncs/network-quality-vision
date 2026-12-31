@@ -1,0 +1,15 @@
+# NetVision Pipeline Refresh — triggers an incremental update of the
+# NetVision Streaming Ingestion pipeline every 5 minutes so newly arrived
+# volume files flow through to the gold tables.
+
+resources:
+  jobs:
+    netvision_pipeline_refresh:
+      name: NetVision Pipeline Refresh
+      tasks:
+        - task_key: refresh_netvision_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.netvision_ingestion.id}
+      schedule:
+        quartz_cron_expression: "0 */5 * * * ?"
+        timezone_id: Asia/Singapore

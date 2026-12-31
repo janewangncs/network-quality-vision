@@ -1,0 +1,7 @@
+command:
+  - python
+  - app.py
+
+env:
+  - name: NETVISION_WAREHOUSE_ID
+    value: "784dbe88773874cf"

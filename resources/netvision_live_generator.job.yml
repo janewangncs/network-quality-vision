@@ -1,0 +1,16 @@
+# NetVision Live Data Generator — simulates the source systems (telemetry,
+# app traffic, incidents) by writing idempotent files into the telemetry_stream
+# volume during Singapore school hours. Runs on serverless jobs compute.
+
+resources:
+  jobs:
+    netvision_live_generator:
+      name: NetVision Live Data Generator
+      tasks:
+        - task_key: generate_live_streams
+          notebook_task:
+            notebook_path: ../src/notebooks/netvision_live_generator.py
+            source: WORKSPACE
+      schedule:
+        quartz_cron_expression: "0 */5 * * * ?"
+        timezone_id: Asia/Singapore

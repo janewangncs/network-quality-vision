@@ -1,0 +1,45 @@
+# MOE NetVision — streaming network quality dashboard (CI/CD bundle)
+#
+# Deploy everything (SDP pipeline, 2 scheduled jobs, dashboard app) from one
+# Declarative Automation Bundle. Targets:
+#   dev  (default) — personal development environment, names suffixed with [dev]
+#   prod           — production environment, stable resource names
+#
+# Local usage:
+#   databricks bundle validate --target dev
+#   databricks bundle deploy  --target dev
+#   databricks bundle deploy  --target prod   (also done by CI on push to main)
+
+bundle:
+  name: network_quality_vision
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for pipeline tables and the app
+    default: workspace
+  schema:
+    description: Unity Catalog schema for pipeline tables
+    default: network_quality
+  warehouse_id:
+    description: SQL warehouse used by the dashboard app for queries
+    default: 784dbe88773874cf
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables: {}
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables: {}
+    # Stable, unprefixed app name in production (app names are workspace-global)
+    resources:
+      apps:
+        netvision_dashboard:
+          name: netvision-dashboard

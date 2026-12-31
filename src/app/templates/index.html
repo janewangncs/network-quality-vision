@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOE Singapore NetVision — Network Quality & App Correlation Dashboard</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #0B0F19; color: #E2E8F0; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    @keyframes radar-pulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .radar-ring { transform-box: fill-box; transform-origin: center; animation: radar-pulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0B0F19] text-slate-200 selection:bg-cyan-500/30 pb-12">
+
+  <!-- Sticky Global Filter Bar -->
+  <header class="sticky top-0 z-30 bg-[#0B0F19]/90 backdrop-blur-xl border-b border-[#1E293B] px-4 lg:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-3">
+      <!-- Row 1: Brand + Search + Live -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.4)] shrink-0">
+            <svg class="w-5 h-5 text-[#0B0F19]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-semibold tracking-tight text-white flex items-center gap-2 flex-wrap">
+              MOE Singapore <span class="text-cyan-400">NetVision</span>
+              <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">SGT (UTC+8)</span>
+            </div>
+            <div class="text-[11px] text-slate-400">Network Quality Visibility &amp; App Usage Correlation · Live streaming demo data</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-1 max-w-md justify-end">
+          <div class="relative flex-1 min-w-[180px]">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search school name, code, or area..."
+              class="w-full bg-[#131B2E] border border-[#1E293B] focus:border-cyan-500/50 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none transition" />
+          </div>
+          <button id="liveToggleBtn"
+            class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition bg-emerald-500/10 text-emerald-300 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+            <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="liveText">Live</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Zone Pills, Area, Severity, App Filter, Time Range -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E293B]/60">
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="zonePills" class="flex items-center bg-[#131B2E] border border-[#1E293B] rounded-lg p-0.5"></div>
+
+          <select id="areaSelect" class="bg-[#131B2E] border border-[#1E293B] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none cursor-pointer"></select>
+
+          <select id="severitySelect" class="bg-[#131B2E] border border-[#1E293B] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none cursor-pointer">
+            <option value="All">Severity: All</option>
+            <option value="Critical">Critical</option>
+            <option value="Degraded">Degraded</option>
+            <option value="Healthy">Healthy</option>
+          </select>
+
+          <select id="appSelect" class="bg-[#131B2E] border border-[#1E293B] rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 outline-none cursor-pointer">
+            <option value="All Apps">App: All Apps</option>
+            <option value="SLS">SLS (Student Learning Space)</option>
+            <option value="Microsoft Teams">Microsoft Teams</option>
+            <option value="Google Classroom">Google Classroom</option>
+            <option value="Zoom">Zoom</option>
+            <option value="YouTube EDU">YouTube EDU</option>
+            <option value="Windows Update">Windows Update</option>
+          </select>
+
+          <button id="hourFilterBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-mono-tech">
+            <span id="hourFilterText"></span>
+            <span>✕</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="timeRangePills" class="flex items-center bg-[#131B2E] border border-[#1E293B] rounded-lg p-0.5"></div>
+          <span id="lastUpdatedLabel" class="hidden md:inline text-[11px] font-mono-tech text-slate-500"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto px-4 lg:px-6 pt-6 space-y-6">
+
+    <!-- 2. KPI Summary Cards -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></section>
+
+    <!-- 3. Interactive Singapore Geographical Problem Area Map -->
+    <section class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-5 relative overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2 flex-wrap">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            Singapore MOE Geographical Problem Area Map
+            <span id="mapFocusBadge" class="hidden text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"></span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Click a zone region to filter the dashboard, or click any school pin to open its inspector drawer</p>
+        </div>
+
+        <div class="flex items-center bg-[#0B0F19] border border-[#1E293B] rounded-lg p-0.5">
+          <button id="mapModePins" class="px-3 py-1.5 rounded-md text-xs font-medium transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">School Pins</button>
+          <button id="mapModeHeatmap" class="px-3 py-1.5 rounded-md text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent">Zone Problem Heatmap</button>
+        </div>
+      </div>
+
+      <div class="relative w-full h-[340px] sm:h-[400px] lg:h-[430px] bg-[#080C15] border border-[#1E293B] rounded-xl overflow-hidden">
+        <svg id="sgMapSvg" viewBox="0 0 820 420" class="w-full h-full select-none"></svg>
+
+        <!-- Translucent Floating Legend -->
+        <div class="absolute bottom-3 left-3 bg-[#0B0F19]/85 backdrop-blur-md border border-[#1E293B] rounded-xl px-3.5 py-2 flex flex-wrap items-center gap-3.5 text-[11px] font-mono-tech">
+          <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10B981]"></span>Healthy</span>
+          <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_#F59E0B]"></span>Degraded</span>
+          <span class="flex items-center gap-1.5 text-rose-300">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+            </span>Critical
+          </span>
+        </div>
+
+        <!-- Hover Tooltip -->
+        <div id="mapTooltip" class="hidden pointer-events-none absolute top-3 right-3 z-20 w-72 bg-[#0B0F19]/95 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.65)]"></div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. Application Usage Correlation Chart + Time-of-Day Incident Heatmap -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <!-- Chart.js Dual-Axis Application Usage Correlation -->
+      <div class="xl:col-span-7 bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Application Usage Correlation (07:00 – 18:00 SGT)</h2>
+            <p class="text-xs text-slate-400">Dual-axis overlay: Latency (ms) &amp; Packet Loss (%) vs. stacked application traffic (Gbps)</p>
+          </div>
+          <span id="peakBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">Peak: —</span>
+        </div>
+        <div class="relative h-[290px] w-full flex-1">
+          <canvas id="appCorrelationChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Time-of-Day Incident Heatmap -->
+      <div class="xl:col-span-5 bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Time-of-Day Incident Heatmap</h2>
+            <p class="text-xs text-slate-400">Click any cell to filter schools at that exact hour</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] font-mono-tech text-slate-400">
+            <span class="w-2.5 h-2.5 rounded bg-[#0B0F19] border border-[#1E293B]"></span>0
+            <span class="w-2.5 h-2.5 rounded bg-emerald-500/35"></span>1-2
+            <span class="w-2.5 h-2.5 rounded bg-amber-500/60"></span>3
+            <span class="w-2.5 h-2.5 rounded bg-rose-500/80"></span>4+
+          </div>
+        </div>
+
+        <div id="heatmapContainer" class="overflow-x-auto pb-2 flex-1"></div>
+
+        <div id="heatmapTooltip" class="mt-auto pt-3 border-t border-[#1E293B] text-xs min-h-[28px] text-slate-500">
+          Hover over a heatmap cell to inspect incident count and root cause
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Sortable School Incident Table -->
+    <section class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl overflow-hidden">
+      <div class="p-5 border-b border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">School Network Incident Log</h2>
+          <p id="tableSubtitle" class="text-xs text-slate-400">Showing 12 schools · Click any row to open the slide-over inspector drawer</p>
+        </div>
+        <button id="resetFiltersBtn" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition">
+          Reset Filters
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody" class="divide-y divide-[#1E293B]/70 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Slide-over School Inspector Drawer -->
+  <div id="drawerOverlay" class="hidden fixed inset-0 z-50 justify-end bg-black/65 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-[#0D1322] border-l border-[#1E293B] h-full flex flex-col shadow-2xl overflow-y-auto">
+      <div id="drawerHeader" class="p-5 border-b border-[#1E293B] flex items-start justify-between gap-3 sticky top-0 bg-[#0D1322]/95 backdrop-blur-md z-10"></div>
+      <div class="p-5 space-y-5 flex-1">
+        <div id="drawerMetaGrid" class="grid grid-cols-2 gap-2.5 text-xs font-mono-tech"></div>
+
+        <!-- 2h Latency & Packet Loss Trend -->
+        <div class="p-4 rounded-xl bg-[#131B2E] border border-[#1E293B]">
+          <div class="text-xs font-medium text-slate-300 mb-2">2-Hour Latency &amp; Packet Loss Trend</div>
+          <div class="h-[135px] w-full"><canvas id="drawerTrendChart"></canvas></div>
+        </div>
+
+        <!-- App Traffic Breakdown Bar Chart -->
+        <div class="p-4 rounded-xl bg-[#131B2E] border border-[#1E293B]">
+          <div class="text-xs font-medium text-slate-300 mb-2">Application Traffic Breakdown (Mbps)</div>
+          <div class="h-[155px] w-full"><canvas id="drawerAppChart"></canvas></div>
+        </div>
+
+        <!-- Correlated Root Cause -->
+        <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1.5">⚡ Correlated Root Cause Summary</div>
+          <p id="drawerRootCause" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- Timeline -->
+        <div>
+          <h4 class="text-xs font-semibold text-white mb-3">Exact Issue Timeline (SGT)</h4>
+          <div id="drawerTimeline" class="space-y-3 border-l border-[#1E293B] pl-4 ml-1"></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="p-4 border-t border-[#1E293B] bg-[#0B0F19] flex items-center gap-2.5 sticky bottom-0">
+        <button id="ackBtn" class="flex-1 py-2 rounded-xl text-xs font-medium bg-[#131B2E] hover:bg-slate-800 text-slate-200 border border-[#1E293B] transition">
+          ✓ Acknowledge
+        </button>
+        <button id="escalateBtn" class="flex-1 py-2 rounded-xl text-xs font-medium bg-cyan-500 hover:bg-cyan-400 text-[#0B0F19] transition">
+          ↗ Escalate to Zone IT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= Constants =================
+    const ZONES = ['All Zones', 'North', 'South', 'East', 'West'];
+    const TIME_RANGES = ['15m', '1h', '24h', '7d'];
+    const HOURS = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+    const ZONE_TO_AREAS = {
+      North: ['Woodlands', 'Yishun', 'Punggol'],
+      South: ['Bishan', 'Toa Payoh', 'Queenstown'],
+      East: ['Tampines', 'Bedok', 'Pasir Ris'],
+      West: ['Jurong West', 'Clementi', 'Bukit Batok'],
+    };
+    const APP_LIST = ['SLS', 'Microsoft Teams', 'Google Classroom', 'Zoom', 'YouTube EDU', 'Windows Update'];
+    const APP_COLORS = {
+      'SLS': '#06B6D4',
+      'Microsoft Teams': '#818CF8',
+      'Google Classroom': '#10B981',
+      'Zoom': '#38BDF8',
+      'YouTube EDU': '#F59E0B',
+      'Windows Update': '#F43F5E',
+    };
+    const RANGE_MS = { '15m': 15*60e3, '1h': 60*60e3, '24h': 24*60*60e3, '7d': 7*24*60*60e3 };
+
+    // ================= State =================
+    let DATA = null;          // raw payload from /api/dashboard
+    let schools = [];         // display model, same shape as the original mock
+    let HEATMAP_DATA = {};    // zone -> hour -> { count, level, cause }
+    let APP_TOTALS = {};      // app -> latest-hour total Mbps across all schools
+    let APP_PREV = {};        // app -> previous-hour total Mbps
+    let state = {
+      zone: 'All Zones', area: 'All Areas', severity: 'All', app: 'All Apps',
+      timeRange: '24h', search: '', isLive: true, mapMode: 'pins', hourFilter: null,
+      sortKey: 'latency', sortDir: 'desc', drawerSchoolId: null,
+    };
+
+    let appChart = null, drawerTrendChart = null, drawerAppChart = null;
+
+    // ================= Helpers =================
+    const round1 = v => v == null ? null : +(+v).toFixed(1);
+    const parseTs = s => new Date(String(s).replace(' ', 'T'));
+    const fmtDur = min => { if (min == null) return '—'; if (min < 60) return `${Math.round(min)}m`; return `${Math.floor(min/60)}h ${Math.round(min%60)}m`; };
+
+    function sevBadgeClass(sev) {
+      if (sev === 'Critical') return 'bg-rose-500/15 text-rose-400 border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.18)]';
+      if (sev === 'Degraded') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    }
+
+    // ================= Build display model from API payload =================
+    function buildModel() {
+      if (!DATA) return;
+      const lastUpdated = DATA.last_updated ? parseTs(DATA.last_updated) : new Date();
+      const byId = {}; DATA.schools.forEach(s => byId[s.id] = s);
+
+      // Latest action per incident (actions sorted by ts -> last wins)
+      const actByInc = {};
+      (DATA.actions || []).forEach(a => { actByInc[a.incident_id] = a; });
+
+      // Latest (day, hour) bucket per school from app usage
+      const latestKey = {};
+      (DATA.app_hourly || []).forEach(r => {
+        const k = r.day + '#' + String(r.hour).padStart(2, '0');
+        if (!latestKey[r.school_id] || k > latestKey[r.school_id]) latestKey[r.school_id] = k;
+      });
+      const breakdown = {};
+      (DATA.app_hourly || []).forEach(r => {
+        const k = r.day + '#' + String(r.hour).padStart(2, '0');
+        if (latestKey[r.school_id] === k) { (breakdown[r.school_id] = breakdown[r.school_id] || {})[r.app] = r.mbps; }
+      });
+
+      // App totals: latest common hour + previous hour (all schools)
+      APP_TOTALS = {}; APP_PREV = {};
+      let latestHourKey = null;
+      (DATA.app_hourly || []).forEach(r => {
+        const k = r.day + '#' + String(r.hour).padStart(2, '0');
+        if (!latestHourKey || k > latestHourKey) latestHourKey = k;
+      });
+      if (latestHourKey) {
+        const parts = latestHourKey.split('#');
+        const prevHourNum = (+parts[1] > 7) ? +parts[1] - 1 : null;
+        const prevKey = prevHourNum != null ? parts[0] + '#' + String(prevHourNum).padStart(2, '0') : null;
+        (DATA.app_hourly || []).forEach(r => {
+          const k = r.day + '#' + String(r.hour).padStart(2, '0');
+          if (k === latestHourKey) APP_TOTALS[r.app] = (APP_TOTALS[r.app] || 0) + (r.mbps || 0);
+          if (prevKey && k === prevKey) APP_PREV[r.app] = (APP_PREV[r.app] || 0) + (r.mbps || 0);
+        });
+      }
+
+      // Recent ticks per school
+      const ticksBySchool = {};
+      (DATA.ticks || []).forEach(t => (ticksBySchool[t.school_id] = ticksBySchool[t.school_id] || []).push(t));
+
+      schools = DATA.schools.map(s => {
+        const inc = s.incident;
+        let status = 'Operational', surfacedAt = '—', surfacedAtFull = '—', surfacedHour = null,
+            duration = '—', rootCause = 'All interfaces operating cleanly within SLA thresholds.',
+            timeline = [{ time: '07:00:00', event: 'Morning health check passed (99.99% availability)' }],
+            incidentId = null;
+        if (inc) {
+          incidentId = inc.incident_id;
+          status = inc.status;
+          surfacedAtFull = inc.surfaced_at + ' SGT';
+          surfacedAt = inc.surfaced_at.slice(11) + ' SGT';
+          surfacedHour = inc.surfaced_at.slice(11, 13) + ':00';
+          rootCause = inc.root_cause;
+          timeline = inc.timeline && inc.timeline.length ? inc.timeline : [{ time: inc.surfaced_at.slice(11), event: 'Issue surfaced by automated probe' }];
+          const a = actByInc[inc.incident_id];
+          if (a) status = a.action === 'ack' ? 'Acknowledged' : 'Escalated to Zone IT';
+          const mins = (lastUpdated - parseTs(inc.surfaced_at)) / 60000;
+          duration = fmtDur(Math.max(1, mins));
+        }
+        const tks = (ticksBySchool[s.id] || []).slice(-12);
+        const apps = breakdown[s.id] || {};
+        const topApp = Object.entries(apps).sort((a, b) => b[1] - a[1])[0]?.[0] || s.primaryApp;
+        return {
+          id: s.id, code: s.code, name: s.name, level: s.level, zone: s.zone, area: s.area,
+          mapPos: s.mapPos, isp: s.isp, ip: s.ip, students: s.students,
+          severity: s.severity, primaryApp: s.primaryApp, topApp,
+          latency: s.latency, loss: s.loss, jitter: s.jitter,
+          surfacedAt, surfacedAtFull, surfacedHour, duration, status, incidentId,
+          appBreakdown: apps, rootCause, timeline,
+          history: tks.map(t => t.lat), lossHistory: tks.map(t => t.loss),
+        };
+      });
+
+      // Heatmap: incidents per zone x hour within selected time range
+      const cutoff = lastUpdated - (RANGE_MS[state.timeRange] || RANGE_MS['24h']);
+      HEATMAP_DATA = {};
+      ZONES.slice(1).forEach(z => { HEATMAP_DATA[z] = {}; HOURS.forEach(h => HEATMAP_DATA[z][h] = { count: 0, causes: [] }); });
+      (DATA.incidents || []).forEach(i => {
+        const sch = byId[i.school_id]; if (!sch) return;
+        if (!i.ts) return;
+        const t = parseTs(i.ts); if (t < cutoff) return;
+        const hh = i.ts.slice(11, 13) + ':00';
+        const cell = HEATMAP_DATA[sch.zone] && HEATMAP_DATA[sch.zone][hh];
+        if (!cell) return;
+        cell.count++; cell.causes.push(i.cause || 'Unspecified');
+      });
+      Object.values(HEATMAP_DATA).forEach(z => Object.values(z).forEach(c => {
+        c.level = c.count === 0 ? 0 : c.count <= 2 ? 1 : c.count === 3 ? 2 : 3;
+        const freq = {}; c.causes.forEach(x => freq[x] = (freq[x] || 0) + 1);
+        c.cause = c.count ? Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0] : 'Nominal';
+      }));
+
+      const lbl = document.getElementById('lastUpdatedLabel');
+      if (DATA.last_updated) lbl.textContent = 'Stream: ' + DATA.last_updated + ' SGT';
+    }
+
+    // ================= Filtering =================
+    function getFilteredSchools() {
+      const q = state.search.trim().toLowerCase();
+      return schools
+        .filter(s => state.zone === 'All Zones' || s.zone === state.zone)
+        .filter(s => state.area === 'All Areas' || s.area === state.area)
+        .filter(s => state.severity === 'All' || s.severity === state.severity)
+        .filter(s => state.app === 'All Apps' || s.primaryApp === state.app || s.topApp === state.app)
+        .filter(s => !state.hourFilter || (s.surfacedHour === state.hourFilter.hour && s.zone === state.hourFilter.zone))
+        .filter(s => !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.area.toLowerCase().includes(q))
+        .sort((a, b) => {
+          const va = a[state.sortKey], vb = b[state.sortKey];
+          if (typeof va === 'string') return state.sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+          return state.sortDir === 'asc' ? va - vb : vb - va;
+        });
+    }
+
+    function getZoneStats() {
+      return ['North', 'South', 'East', 'West'].map(zone => {
+        const zSchools = schools.filter(s => s.zone === zone);
+        const crit = zSchools.filter(s => s.severity === 'Critical').length;
+        const deg = zSchools.filter(s => s.severity === 'Degraded').length;
+        const avgLat = zSchools.reduce((a, s) => a + (s.latency || 0), 0) / (zSchools.length || 1);
+        return { zone, crit, deg, affected: crit + deg, avgLat: round1(avgLat), total: zSchools.length };
+      });
+    }
+
+    // ================= Renderers =================
+    function renderControls() {
+      const zp = document.getElementById('zonePills');
+      zp.innerHTML = ZONES.map(z => `<button data-zone-pill="${z}" class="px-3 py-1.5 rounded-md text-xs font-medium transition ${state.zone === z ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 border border-transparent'}">${z === 'All Zones' ? 'All Zones' : z}</button>`).join('');
+      zp.querySelectorAll('[data-zone-pill]').forEach(btn => {
+        btn.onclick = () => { state.zone = btn.dataset.zonePill; state.area = 'All Areas'; state.hourFilter = null; renderAll(); };
+      });
+
+      const areas = state.zone === 'All Zones'
+        ? ['All Areas', ...Object.values(ZONE_TO_AREAS).flat()]
+        : ['All Areas', ...ZONE_TO_AREAS[state.zone]];
+      document.getElementById('areaSelect').innerHTML = areas.map(a => `<option value="${a}" ${state.area === a ? 'selected' : ''}>${a === 'All Areas' ? 'All Areas' : a}</option>`).join('');
+
+      const tp = document.getElementById('timeRangePills');
+      tp.innerHTML = TIME_RANGES.map(t => `<button data-tr-pill="${t}" class="px-2.5 py-1.5 rounded-md text-[11px] font-mono-tech font-medium transition ${state.timeRange === t ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'text-slate-500 hover:text-slate-300 border border-transparent'}">${t}</button>`).join('');
+      tp.querySelectorAll('[data-tr-pill]').forEach(btn => {
+        btn.onclick = () => { state.timeRange = btn.dataset.trPill; buildModel(); renderAll(); };
+      });
+
+      const badge = document.getElementById('hourFilterBadge');
+      if (state.hourFilter) {
+        badge.classList.remove('hidden'); badge.classList.add('flex');
+        document.getElementById('hourFilterText').textContent = `${state.hourFilter.zone} · ${state.hourFilter.hour} SGT`;
+      } else { badge.classList.add('hidden'); badge.classList.remove('flex'); }
+    }
+
+    function miniSparkline(data, color) {
+      const w = 110, h = 28;
+      const vals = data.filter(v => v != null);
+      if (!vals.length) return `<svg width="${w}" height="${h}" class="opacity-40"></svg>`;
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const rng = max - min || 1;
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1 || 1)) * (w - 4) + 2},${h - 3 - ((v - min) / rng) * (h - 6)}`).join(' ');
+      return `<svg width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function renderKPIs() {
+      const zStats = getZoneStats();
+      const critCount = schools.filter(s => s.severity === 'Critical').length;
+      const degCount = schools.filter(s => s.severity === 'Degraded').length;
+      const worst = [...zStats].sort((a, b) => b.avgLat - a.avgLat)[0];
+
+      // Peak incident hour within range
+      let peakHour = null, peakCount = 0, peakCause = '—';
+      HOURS.forEach(h => {
+        let c = 0, causes = {};
+        ZONES.slice(1).forEach(z => { const cell = HEATMAP_DATA[z][h]; c += cell.count; cell.causes.forEach(x => causes[x] = (causes[x] || 0) + 1); });
+        if (c > peakCount) { peakCount = c; peakHour = h; const top = Object.entries(causes).sort((a, b) => b[1] - a[1])[0]; peakCause = top ? top[0] : '—'; }
+      });
+
+      // Top bandwidth driver from latest-hour app totals
+      const appEntries = Object.entries(APP_TOTALS).sort((a, b) => b[1] - a[1]);
+      const topApp = appEntries[0] || [null, 0];
+      const prev = topApp[0] ? APP_PREV[topApp[0]] : null;
+      const surge = (topApp[1] && prev) ? Math.round(((topApp[1] - prev) / prev) * 100) : null;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Impacted Schools</span><span class="text-rose-400 text-xs">●</span></div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-semibold text-white font-mono-tech">${critCount + degCount}</span>
+            <span class="text-xs text-slate-500 font-mono-tech">/ ${schools.length} sampled</span>
+          </div>
+          <div class="mt-2.5 flex items-center gap-2 text-[11px] font-mono-tech">
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/25">${critCount} Critical</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25">${degCount} Degraded</span>
+          </div>
+        </div>
+        <div class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Worst Affected Zone</span><span class="text-amber-400 text-xs font-mono-tech">${worst ? worst.avgLat : '—'} ms</span></div>
+          <div class="mt-2 text-2xl font-semibold text-white tracking-tight">${worst ? worst.zone : '—'} Zone</div>
+          <div class="mt-2">${miniSparkline([18, 22, 29, 34, 41, worst ? worst.avgLat : 0], '#F59E0B')}</div>
+        </div>
+        <div class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Peak Issue Window</span><span class="text-cyan-400 text-xs">SGT</span></div>
+          <div class="mt-2 text-xl font-semibold text-cyan-300 font-mono-tech">${peakHour ? `${peakHour} – ${HOURS[Math.min(HOURS.indexOf(peakHour) + 1, HOURS.length - 1)]} SGT` : '—'}</div>
+          <div class="mt-2.5 text-[11px] text-slate-400 truncate" title="${peakCause}">${peakCount ? peakCause : 'No incidents in selected range'}</div>
+        </div>
+        <div class="bg-[#131B2E]/90 backdrop-blur-md border border-[#1E293B] rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Top Bandwidth Driver</span><span class="text-rose-400 text-[11px] font-mono-tech">${surge != null ? (surge >= 0 ? '+' + surge + '%' : surge + '%') + ' vs prev hr' : 'latest hr'}</span></div>
+          <div class="mt-2 text-xl font-semibold text-white truncate">${topApp[0] || '—'}</div>
+          <div class="mt-1 flex items-center justify-between text-[11px] font-mono-tech text-slate-400">
+            <span>${(topApp[1] / 1000).toFixed(2)} Gbps aggregate</span>
+            <div class="w-24">${miniSparkline([1.1, 1.4, 1.8, 2.2, 2.6, topApp[1] / 1000], '#06B6D4')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMap() {
+      const svg = document.getElementById('sgMapSvg');
+      const badge = document.getElementById('mapFocusBadge');
+      if (state.zone !== 'All Zones') { badge.classList.remove('hidden'); badge.textContent = `Focus: ${state.zone} Zone`; }
+      else badge.classList.add('hidden');
+
+      const zStats = getZoneStats();
+      const filteredIds = new Set(getFilteredSchools().map(s => s.id));
+
+      const zonePaths = [
+        { zone: 'North', d: 'M 220 40 L 590 40 L 590 175 L 495 190 L 365 182 L 220 150 Z', lx: 418, ly: 96 },
+        { zone: 'West', d: 'M 60 150 L 365 150 L 365 375 L 60 375 Z', lx: 205, ly: 185 },
+        { zone: 'South', d: 'M 365 182 L 495 190 L 515 375 L 365 375 Z', lx: 438, ly: 334 },
+        { zone: 'East', d: 'M 495 140 L 780 140 L 780 350 L 515 350 Z', lx: 660, ly: 298 },
+      ];
+
+      const zonesMarkup = zonePaths.map(zp => {
+        const st = zStats.find(x => x.zone === zp.zone);
+        const active = state.zone === zp.zone;
+        const color = st.crit > 0 ? '#F43F5E' : st.deg > 0 ? '#F59E0B' : '#10B981';
+        const op = state.mapMode === 'heatmap' ? (active ? 0.36 : st.crit > 0 ? 0.26 : st.deg > 0 ? 0.18 : 0.1) : (active ? 0.2 : 0.05);
+        return `
+          <g data-map-zone="${zp.zone}" class="cursor-pointer">
+            <path d="${zp.d}" fill="${color}" fill-opacity="${op}" stroke="${active ? '#06B6D4' : color}" stroke-opacity="${active ? 0.9 : 0.32}" stroke-width="${active ? 2 : 1}" stroke-dasharray="${active ? '' : '4 4'}" />
+            <text x="${zp.lx}" y="${zp.ly}" text-anchor="middle" class="fill-slate-300 text-[10px] font-mono-tech font-semibold uppercase tracking-widest pointer-events-none" fill-opacity="0.75">${zp.zone} Zone</text>
+            ${state.mapMode === 'heatmap' ? `<text x="${zp.lx}" y="${zp.ly + 14}" text-anchor="middle" class="text-[9.5px] font-mono-tech font-semibold pointer-events-none" fill="${color}">${st.affected} impacted · ${st.avgLat}ms</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      const pinsMarkup = state.mapMode === 'pins' ? schools.map(s => {
+        const show = filteredIds.has(s.id);
+        const color = s.severity === 'Critical' ? '#F43F5E' : s.severity === 'Degraded' ? '#F59E0B' : '#10B981';
+        return `
+          <g data-school-pin="${s.id}" transform="translate(${s.mapPos.x}, ${s.mapPos.y})" style="opacity:${show ? 1 : 0.18}" class="cursor-pointer transition-opacity">
+            ${s.severity === 'Critical' && show ? `<circle r="9" fill="none" stroke="#F43F5E" stroke-width="1.4" class="radar-ring"/><circle r="9" fill="#F43F5E" fill-opacity="0.16"/>` : ''}
+            ${s.severity === 'Degraded' && show ? `<circle r="10" fill="#F59E0B" fill-opacity="0.14"/>` : ''}
+            <circle r="6.2" fill="#0B0F19" stroke="${color}" stroke-width="1.9" />
+            <circle r="2.8" fill="${color}" />
+            <text y="16" text-anchor="middle" class="fill-slate-300 text-[8.5px] font-mono-tech pointer-events-none" fill-opacity="0.78">${s.area}</text>
+          </g>
+        `;
+      }).join('') : '';
+
+      svg.innerHTML = `
+        <defs>
+          <pattern id="sgGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-opacity="0.35" stroke-width="0.7" />
+          </pattern>
+          <radialGradient id="sgOceanGlow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#080C15" stop-opacity="0" />
+          </radialGradient>
+          <clipPath id="sgIslandClip">
+            <path d="M 78 242 C 95 210, 128 182, 168 164 C 202 148, 224 118, 260 94 C 296 70, 342 56, 392 62 C 438 67, 472 86, 514 102 C 556 118, 608 128, 658 148 C 702 166, 742 184, 756 212 C 768 236, 738 258, 702 272 C 656 290, 608 308, 556 322 C 508 335, 468 352, 424 358 C 378 364, 338 344, 298 326 C 254 306, 206 298, 164 294 C 122 290, 64 270, 78 242 Z" />
+          </clipPath>
+        </defs>
+        <rect width="820" height="420" fill="url(#sgGrid)" />
+        <rect width="820" height="420" fill="url(#sgOceanGlow)" />
+        <text x="16" y="24" class="fill-slate-600 text-[10px] font-mono-tech">1.3521° N, 103.8198° E · MOE ISLANDWIDE MESH</text>
+        <path d="M 118 322 C 148 312, 198 316, 224 334 C 242 346, 218 368, 178 364 C 140 360, 102 338, 118 322 Z" fill="#0D1526" stroke="#1E293B" stroke-width="1.2" />
+        <text x="172" y="346" text-anchor="middle" class="fill-slate-600 text-[8.5px] font-mono-tech">JURONG ISL.</text>
+        <path d="M 382 372 C 402 365, 428 368, 444 378 C 434 388, 404 390, 382 372 Z" fill="#0D1526" stroke="#1E293B" stroke-width="1.2" />
+        <text x="415" y="400" text-anchor="middle" class="fill-slate-600 text-[8px] font-mono-tech">SENTOSA</text>
+        <path d="M 672 118 C 690 108, 718 112, 728 124 C 712 134, 686 134, 672 118 Z" fill="#0D1526" stroke="#1E293B" stroke-width="1" />
+        <path d="M 744 128 C 764 118, 788 126, 792 146 C 776 156, 750 150, 744 128 Z" fill="#0D1526" stroke="#1E293B" stroke-width="1" />
+        <path d="M 78 242 C 95 210, 128 182, 168 164 C 202 148, 224 118, 260 94 C 296 70, 342 56, 392 62 C 438 67, 472 86, 514 102 C 556 118, 608 128, 658 148 C 702 166, 742 184, 756 212 C 768 236, 738 258, 702 272 C 656 290, 608 308, 556 322 C 508 335, 468 352, 424 358 C 378 364, 338 344, 298 326 C 254 306, 206 298, 164 294 C 122 290, 64 270, 78 242 Z" fill="#0F172A" stroke="#334155" stroke-width="1.5" />
+        <g clip-path="url(#sgIslandClip)">${zonesMarkup}</g>
+        <path d="M 78 242 C 95 210, 128 182, 168 164 C 202 148, 224 118, 260 94 C 296 70, 342 56, 392 62 C 438 67, 472 86, 514 102 C 556 118, 608 128, 658 148 C 702 166, 742 184, 756 212 C 768 236, 738 258, 702 272 C 656 290, 608 308, 556 322 C 508 335, 468 352, 424 358 C 378 364, 338 344, 298 326 C 254 306, 206 298, 164 294 C 122 290, 64 270, 78 242 Z" fill="none" stroke="#06B6D4" stroke-opacity="0.28" stroke-width="1.2" class="pointer-events-none" />
+        ${pinsMarkup}
+      `;
+
+      svg.querySelectorAll('[data-map-zone]').forEach(el => {
+        el.onclick = () => {
+          const z = el.dataset.mapZone;
+          state.zone = state.zone === z ? 'All Zones' : z;
+          state.area = 'All Areas'; state.hourFilter = null;
+          renderAll();
+        };
+      });
+
+      const tooltip = document.getElementById('mapTooltip');
+      svg.querySelectorAll('[data-school-pin]').forEach(el => {
+        const s = schools.find(x => x.id === el.dataset.schoolPin);
+        el.onmouseenter = () => {
+          tooltip.classList.remove('hidden');
+          tooltip.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-mono-tech text-slate-400">${s.code}</div>
+                <div class="text-xs font-semibold text-white leading-snug mt-0.5">${s.name}</div>
+              </div>
+              <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-mono-tech uppercase border ${sevBadgeClass(s.severity)}">${s.severity}</span>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[#1E293B] text-[11px] text-slate-400">${s.zone} Zone · ${s.area} · Primary: <span class="text-cyan-300">${s.primaryApp}</span></div>
+            <div class="mt-2 grid grid-cols-3 gap-1.5 text-[11px] font-mono-tech">
+              <div class="p-1.5 rounded bg-[#131B2E] border border-[#1E293B]"><span class="text-[9px] text-slate-500 block">Latency</span><span class="${s.latency > 45 ? 'text-rose-400' : 'text-cyan-400'}">${round1(s.latency)}ms</span></div>
+              <div class="p-1.5 rounded bg-[#131B2E] border border-[#1E293B]"><span class="text-[9px] text-slate-500 block">Loss</span><span class="${s.loss > 1 ? 'text-rose-400' : 'text-emerald-400'}">${s.loss}%</span></div>
+              <div class="p-1.5 rounded bg-[#131B2E] border border-[#1E293B]"><span class="text-[9px] text-slate-500 block">Surfaced</span><span class="text-slate-200">${s.surfacedAt === '—' ? 'OK' : s.surfacedAt.replace(' SGT', '')}</span></div>
+            </div>
+            <div class="mt-2 text-[10px] text-cyan-400 font-medium text-right">Click pin to inspect timeline →</div>
+          `;
+        };
+        el.onmouseleave = () => tooltip.classList.add('hidden');
+        el.onclick = (e) => { e.stopPropagation(); openDrawer(s.id); };
+      });
+    }
+
+    // --- Chart.js Dual-Axis Application Usage Correlation ---
+    function renderAppCorrelationChart() {
+      const ctx = document.getElementById('appCorrelationChart');
+      if (appChart) appChart.destroy();
+      const filtered = getFilteredSchools();
+      const ids = new Set(filtered.map(s => s.id));
+
+      // Latest day with hourly data
+      let latestDay = null;
+      (DATA.hourly || []).forEach(r => { if (!latestDay || r.day > latestDay) latestDay = r.day; });
+
+      const hourNums = HOURS.map(h => +h.slice(0, 2));
+      const latByHour = {}, appByHour = {};
+      (DATA.hourly || []).forEach(r => {
+        if (r.day !== latestDay || !ids.has(r.school_id)) return;
+        (latByHour[r.hour] = latByHour[r.hour] || []).push(r.lat);
+      });
+      (DATA.app_hourly || []).forEach(r => {
+        if (r.day !== latestDay || !ids.has(r.school_id)) return;
+        appByHour[r.hour] = appByHour[r.hour] || {};
+        appByHour[r.hour][r.app] = (appByHour[r.hour][r.app] || 0) + (r.mbps || 0);
+      });
+      const avg = a => (a && a.length) ? a.reduce((x, y) => x + (y || 0), 0) / a.length : null;
+
+      const appDatasets = APP_LIST.map(app => ({
+        label: app,
+        data: hourNums.map(h => appByHour[h] ? +(((appByHour[h][app] || 0) / 1000).toFixed(2)) : 0),
+        backgroundColor: APP_COLORS[app],
+        stack: 'apps', order: 2,
+      }));
+
+      // Peak traffic hour badge
+      let peakH = null, peakV = 0;
+      hourNums.forEach(h => {
+        const tot = appByHour[h] ? Object.values(appByHour[h]).reduce((a, b) => a + b, 0) : 0;
+        if (tot > peakV) { peakV = tot; peakH = h; }
+      });
+      document.getElementById('peakBadge').textContent = peakH != null ? `Peak: ${String(peakH).padStart(2, '0')}:00–${String(peakH + 1).padStart(2, '0')}:00 SGT` : 'Peak: —';
+
+      const latSeries = hourNums.map(h => latByHour[h] ? round1(avg(latByHour[h])) : null);
+
+      appChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: HOURS,
+          datasets: [
+            ...appDatasets,
+            {
+              label: 'Avg Latency (ms)',
+              type: 'line',
+              yAxisID: 'y1',
+              data: latSeries,
+              borderColor: '#FFFFFF',
+              backgroundColor: '#FFFFFF',
+              borderWidth: 2.2,
+              tension: 0.35,
+              pointRadius: 3,
+              spanGaps: true,
+              order: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' }, boxWidth: 10 } },
+            tooltip: { backgroundColor: '#0B0F19', borderColor: '#334155', borderWidth: 1, titleColor: '#38BDF8', bodyColor: '#E2E8F0' },
+          },
+          scales: {
+            x: { stacked: true, grid: { color: '#1E293B55' }, ticks: { color: '#64748B', font: { size: 10, family: 'JetBrains Mono' } } },
+            y: { stacked: true, grid: { color: '#1E293B55' }, title: { display: true, text: 'App Traffic (Gbps)', color: '#64748B', font: { size: 10 } }, ticks: { color: '#64748B', font: { size: 10 } } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Latency (ms)', color: '#94A3B8', font: { size: 10 } }, ticks: { color: '#E2E8F0', font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    // --- Render Time-of-Day Heatmap ---
+    function renderHeatmap() {
+      const container = document.getElementById('heatmapContainer');
+      const tip = document.getElementById('heatmapTooltip');
+      const rows = ['West', 'East', 'North', 'South'];
+
+      container.innerHTML = `
+        <div class="min-w-[460px] space-y-2">
+          <div class="flex items-center gap-2 pl-12">
+            <div class="grid grid-cols-12 gap-1 flex-1 text-[10px] font-mono-tech text-slate-500">
+              ${HOURS.map(h => `<div class="text-center">${h.slice(0, 2)}h</div>`).join('')}
+            </div>
+          </div>
+          ${rows.map(z => `
+            <div class="flex items-center gap-2">
+              <div class="w-10 text-xs font-medium text-slate-300 shrink-0">${z}</div>
+              <div class="grid grid-cols-12 gap-1 flex-1">
+                ${HOURS.map(h => {
+                  const c = (HEATMAP_DATA[z] && HEATMAP_DATA[z][h]) || { count: 0, level: 0, cause: 'Nominal' };
+                  const sel = state.hourFilter && state.hourFilter.zone === z && state.hourFilter.hour === h;
+                  const cls = c.level === 0 ? 'bg-[#0B0F19] border-[#1E293B]'
+                    : c.level === 1 ? 'bg-emerald-500/25 border-emerald-500/40 text-emerald-200'
+                    : c.level === 2 ? 'bg-amber-500/45 border-amber-500/60 text-amber-100'
+                    : 'bg-rose-500/65 border-rose-500/80 text-white';
+                  return `<button data-hm-zone="${z}" data-hm-hour="${h}" class="h-9 rounded border text-[11px] font-mono-tech font-semibold transition hover:scale-105 ${cls} ${sel ? 'ring-2 ring-cyan-400' : ''}">${c.count > 0 ? c.count : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      container.querySelectorAll('[data-hm-zone]').forEach(btn => {
+        const z = btn.dataset.hmZone, h = btn.dataset.hmHour;
+        const c = (HEATMAP_DATA[z] && HEATMAP_DATA[z][h]) || { count: 0, cause: 'Nominal' };
+        btn.onmouseenter = () => {
+          tip.innerHTML = `<span class="font-mono-tech text-cyan-400">${z} Zone · ${h} SGT</span> — <span class="text-slate-200">${c.count} incident(s): ${c.cause}</span>`;
+        };
+        btn.onmouseleave = () => {
+          tip.textContent = 'Hover over a heatmap cell to inspect incident count and root cause';
+        };
+        btn.onclick = () => {
+          const same = state.hourFilter && state.hourFilter.zone === z && state.hourFilter.hour === h;
+          state.hourFilter = same ? null : { zone: z, hour: h };
+          state.zone = same ? 'All Zones' : z;
+          renderAll();
+        };
+      });
+    }
+
+    // --- Render Sortable School Table ---
+    function renderTable() {
+      const cols = [
+        { key: 'name', label: 'School' },
+        { key: 'zone', label: 'Zone / Area' },
+        { key: 'severity', label: 'Severity' },
+        { key: 'latency', label: 'Latency (ms)' },
+        { key: 'loss', label: 'Packet Loss (%)' },
+        { key: 'surfacedAt', label: 'Time Surfaced (SGT)' },
+        { key: 'primaryApp', label: 'Primary Impacted App' },
+        { key: 'topApp', label: 'Top Bandwidth App' },
+        { key: 'action', label: 'Action' },
+      ];
+
+      const thead = document.getElementById('tableHead');
+      thead.innerHTML = `<tr class="border-b border-[#1E293B] bg-[#0B0F19]/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        ${cols.map(c => `<th data-sort="${c.key}" class="px-4 py-3 ${c.key !== 'action' ? 'cursor-pointer hover:text-cyan-400' : ''} whitespace-nowrap select-none">${c.label}${state.sortKey === c.key ? (state.sortDir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`).join('')}
+      </tr>`;
+
+      thead.querySelectorAll('th[data-sort]').forEach(th => {
+        if (th.dataset.sort === 'action') return;
+        th.onclick = () => {
+          const k = th.dataset.sort;
+          state.sortDir = state.sortKey === k && state.sortDir === 'desc' ? 'asc' : 'desc';
+          state.sortKey = k;
+          renderTable();
+        };
+      });
+
+      const rows = getFilteredSchools();
+      document.getElementById('tableSubtitle').textContent = `Showing ${rows.length} schools · Click any row to open the slide-over inspector drawer`;
+
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">No schools match the current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(s => `
+        <tr data-row-id="${s.id}" class="hover:bg-cyan-500/5 transition cursor-pointer">
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="font-medium text-white">${s.name}</div>
+            <div class="text-[10px] font-mono-tech text-slate-500">${s.code} · ${s.level}</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-300">${s.zone} <span class="text-slate-500">/</span> ${s.area}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono-tech uppercase border ${sevBadgeClass(s.severity)}">${s.severity}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech ${s.latency > 45 ? 'text-rose-400 font-semibold' : s.latency > 25 ? 'text-amber-400' : 'text-cyan-400'}">${round1(s.latency)} ms</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech ${s.loss > 1 ? 'text-rose-400 font-semibold' : s.loss > 0.2 ? 'text-amber-400' : 'text-emerald-400'}">${s.loss}%</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-slate-300">${s.surfacedAt}</td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-200">${s.primaryApp}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="font-mono-tech text-[11px] px-2 py-0.5 rounded bg-[#0B0F19] border border-[#1E293B]" style="color:${APP_COLORS[s.topApp] || '#E2E8F0'}">${s.topApp}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap"><button class="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/25 text-[11px] font-medium">Inspect</button></td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('tr[data-row-id]').forEach(tr => {
+        tr.onclick = () => openDrawer(tr.dataset.rowId);
+      });
+    }
+
+    // --- Slide-over Inspector Drawer ---
+    function openDrawer(schoolId) {
+      state.drawerSchoolId = schoolId;
+      const s = schools.find(x => x.id === schoolId);
+      if (!s) return;
+
+      const overlay = document.getElementById('drawerOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      document.getElementById('drawerHeader').innerHTML = `
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-tech uppercase border ${sevBadgeClass(s.severity)}">${s.severity}</span>
+            <span class="text-[11px] font-mono-tech text-slate-400">${s.code}</span>
+          </div>
+          <h3 class="text-base font-semibold text-white mt-2">${s.name}</h3>
+          <p class="text-xs text-slate-400 mt-0.5">${s.level} · ${s.zone} Zone · ${s.area}</p>
+        </div>
+        <button id="closeDrawerBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">✕</button>
+      `;
+
+      document.getElementById('drawerMetaGrid').innerHTML = `
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">ISP / Link</span><span class="text-slate-200 text-[11px]">${s.isp}</span></div>
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">Gateway IP</span><span class="text-cyan-400">${s.ip}</span></div>
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">Surfaced At</span><span class="text-slate-200">${s.surfacedAtFull}</span></div>
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">Current Status</span><span class="text-amber-300">${s.status}</span></div>
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">Duration</span><span class="text-slate-200">${s.duration}</span></div>
+        <div class="p-3 rounded-xl bg-[#131B2E] border border-[#1E293B]"><span class="text-[10px] text-slate-500 block">Jitter</span><span class="text-cyan-400">${round1(s.jitter)} ms</span></div>
+      `;
+
+      document.getElementById('drawerRootCause').textContent = s.rootCause;
+      document.getElementById('drawerTimeline').innerHTML = s.timeline.map(t => `
+        <div class="relative">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 absolute -left-[21px] top-1.5 ring-4 ring-[#0D1322]"></span>
+          <div class="text-[11px] font-mono-tech text-cyan-400">${t.time}</div>
+          <div class="text-xs text-slate-300 mt-0.5">${t.event}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+
+      // 2h Latency & Loss Chart
+      if (drawerTrendChart) drawerTrendChart.destroy();
+      drawerTrendChart = new Chart(document.getElementById('drawerTrendChart'), {
+        type: 'line',
+        data: {
+          labels: Array.from({ length: 12 }, (_, i) => `-${(11 - i) * 10}m`),
+          datasets: [
+            { label: 'Latency (ms)', data: s.history, borderColor: '#06B6D4', backgroundColor: '#06B6D422', fill: true, tension: 0.35, pointRadius: 2 },
+            { label: 'Loss (%)', data: s.lossHistory, yAxisID: 'y1', borderColor: '#F43F5E', borderWidth: 2, tension: 0.35, pointRadius: 2 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 9 } } } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 9 } }, grid: { color: '#1E293B44' } },
+            y: { ticks: { color: '#06B6D4', font: { size: 9 } }, grid: { color: '#1E293B44' } },
+            y1: { position: 'right', ticks: { color: '#F43F5E', font: { size: 9 } }, grid: { drawOnChartArea: false } },
+          },
+        },
+      });
+
+      // App Traffic Breakdown Bar Chart
+      if (drawerAppChart) drawerAppChart.destroy();
+      const appLabels = Object.keys(s.appBreakdown);
+      drawerAppChart = new Chart(document.getElementById('drawerAppChart'), {
+        type: 'bar',
+        data: {
+          labels: appLabels,
+          datasets: [{
+            label: 'Mbps',
+            data: appLabels.map(k => s.appBreakdown[k]),
+            backgroundColor: appLabels.map(k => APP_COLORS[k] || '#06B6D4'),
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 9 } }, grid: { color: '#1E293B44' } },
+            y: { ticks: { color: '#CBD5E1', font: { size: 10 } }, grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    function closeDrawer() {
+      state.drawerSchoolId = null;
+      const overlay = document.getElementById('drawerOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      renderControls();
+      renderKPIs();
+      renderMap();
+      renderAppCorrelationChart();
+      renderHeatmap();
+      renderTable();
+    }
+
+    // ================= Data fetching & live polling =================
+    async function refreshData() {
+      try {
+        const res = await fetch('/api/dashboard');
+        if (!res.ok) throw new Error('API ' + res.status);
+        DATA = await res.json();
+        buildModel();
+        renderAll();
+        if (state.drawerSchoolId) openDrawer(state.drawerSchoolId);
+      } catch (err) {
+        console.warn('NetVision refresh failed:', err);
+        const lbl = document.getElementById('lastUpdatedLabel');
+        if (lbl && !DATA) lbl.textContent = 'Waiting for stream…';
+      }
+    }
+
+    async function postAction(action) {
+      if (!state.drawerSchoolId) return;
+      const s = schools.find(x => x.id === state.drawerSchoolId);
+      if (!s || !s.incidentId) { alert('No active incident recorded for this school.'); return; }
+      try {
+        const res = await fetch('/api/incident', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ incident_id: s.incidentId, action }),
+        });
+        if (!res.ok) throw new Error('API ' + res.status);
+        await refreshData();
+      } catch (err) {
+        console.warn('Action failed:', err);
+        alert('Action failed — see console for details.');
+      }
+    }
+
+    // ================= Event Bindings =================
+    document.getElementById('searchInput').oninput = (e) => { state.search = e.target.value; renderMap(); renderTable(); renderAppCorrelationChart(); };
+    document.getElementById('areaSelect').onchange = (e) => { state.area = e.target.value; renderAll(); };
+    document.getElementById('severitySelect').onchange = (e) => { state.severity = e.target.value; renderAll(); };
+    document.getElementById('appSelect').onchange = (e) => { state.app = e.target.value; renderAll(); };
+    document.getElementById('hourFilterBadge').onclick = () => { state.hourFilter = null; renderAll(); };
+    document.getElementById('resetFiltersBtn').onclick = () => {
+      state.zone = 'All Zones'; state.area = 'All Areas'; state.severity = 'All'; state.app = 'All Apps'; state.search = ''; state.hourFilter = null;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('severitySelect').value = 'All';
+      document.getElementById('appSelect').value = 'All Apps';
+      renderAll();
+    };
+
+    document.getElementById('mapModePins').onclick = () => {
+      state.mapMode = 'pins';
+      document.getElementById('mapModePins').className = 'px-3 py-1.5 rounded-md text-xs font-medium transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+      document.getElementById('mapModeHeatmap').className = 'px-3 py-1.5 rounded-md text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent';
+      renderMap();
+    };
+    document.getElementById('mapModeHeatmap').onclick = () => {
+      state.mapMode = 'heatmap';
+      document.getElementById('mapModeHeatmap').className = 'px-3 py-1.5 rounded-md text-xs font-medium transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+      document.getElementById('mapModePins').className = 'px-3 py-1.5 rounded-md text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent';
+      renderMap();
+    };
+
+    document.getElementById('liveToggleBtn').onclick = () => {
+      state.isLive = !state.isLive;
+      const btn = document.getElementById('liveToggleBtn');
+      const dot = document.getElementById('liveDot');
+      const txt = document.getElementById('liveText');
+      if (state.isLive) {
+        btn.className = 'shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition bg-emerald-500/10 text-emerald-300 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = 'Live';
+      } else {
+        btn.className = 'shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition bg-[#131B2E] text-slate-400 border-[#1E293B]';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = 'Paused';
+      }
+    };
+
+    document.getElementById('drawerOverlay').onclick = (e) => {
+      if (e.target.id === 'drawerOverlay') closeDrawer();
+    };
+
+    document.getElementById('ackBtn').onclick = () => postAction('ack');
+    document.getElementById('escalateBtn').onclick = () => postAction('escalate');
+
+    // Live polling loop (data refreshes from the streaming pipeline tables)
+    setInterval(() => { if (state.isLive && !document.hidden) refreshData(); }, 30000);
+
+    // Initial boot
+    window.addEventListener('DOMContentLoaded', refreshData);
+  </script>
+</body>
+</html>

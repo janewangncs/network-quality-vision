@@ -1,0 +1,11 @@
+# NetVision dashboard app — Flask API + single-page dashboard UI reading the
+# gold tables. App names are workspace-global, so dev deploys are namespaced
+# per developer; the prod target overrides this with the stable name
+# "netvision-dashboard" (see databricks.yml).
+
+resources:
+  apps:
+    netvision_dashboard:
+      name: netvision-dashboard-${workspace.current_user.domain_friendly_name}
+      description: MOE NetVision streaming network quality & app correlation dashboard
+      source_code_path: ../src/app
