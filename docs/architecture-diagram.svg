@@ -176,28 +176,36 @@
   <!-- ================= Footer : platform foundations ================= -->
   <text x="60" y="778" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2">PLATFORM FOUNDATIONS</text>
 
-  <rect x="60" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
-  <path d="M90 818 L108 825 L108 845 C108 855 100 862 90 866 C80 862 72 855 72 845 L72 825 Z" fill="none" stroke="#34D399" stroke-width="2"/>
-  <text x="130" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Security and governance</text>
-  <text x="130" y="861" font-size="12" fill="#94A3B8">Unity Catalog access control and auditing —</text>
-  <text x="130" y="878" font-size="12" fill="#94A3B8">one governed source of truth for all data</text>
+  <rect x="60" y="795" width="328" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <circle cx="92" cy="845" r="11" fill="none" stroke="#818CF8" stroke-width="2"/>
+  <ellipse cx="92" cy="845" rx="4.5" ry="11" fill="none" stroke="#818CF8" stroke-width="1.6"/>
+  <line x1="81" y1="845" x2="103" y2="845" stroke="#818CF8" stroke-width="1.6"/>
+  <text x="120" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Data federation</text>
+  <text x="120" y="861" font-size="12" fill="#94A3B8">Query external databases and SaaS</text>
+  <text x="120" y="878" font-size="12" fill="#94A3B8">sources in place — no data copying</text>
 
-  <rect x="530" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
-  <circle cx="568" cy="828" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
-  <circle cx="592" cy="820" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
-  <circle cx="584" cy="848" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
-  <path d="M568 831 L580 844 M570 830 L588 823" fill="none" stroke="#22D3EE" stroke-width="2"/>
-  <text x="620" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Automation and CI/CD</text>
-  <text x="620" y="861" font-size="12" fill="#94A3B8">Every change flows through Git and GitHub Actions —</text>
-  <text x="620" y="878" font-size="12" fill="#94A3B8">one command deploys the entire platform</text>
+  <rect x="412" y="795" width="328" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <path d="M444 818 L462 825 L462 845 C462 855 454 862 444 866 C434 862 426 855 426 845 L426 825 Z" fill="none" stroke="#34D399" stroke-width="2"/>
+  <text x="480" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Security and governance</text>
+  <text x="480" y="861" font-size="12" fill="#94A3B8">Unity Catalog access control,</text>
+  <text x="480" y="878" font-size="12" fill="#94A3B8">auditing, governed source of truth</text>
 
-  <rect x="1000" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
-  <circle cx="1030" cy="842" r="9" fill="none" stroke="#F59E0B" stroke-width="2"/>
-  <circle cx="1030" cy="842" r="3.5" fill="none" stroke="#F59E0B" stroke-width="2"/>
-  <path d="M1030 828 L1030 833 M1030 851 L1030 856 M1016 842 L1021 842 M1039 842 L1044 842" stroke="#F59E0B" stroke-width="2"/>
-  <text x="1060" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Operational resilience</text>
-  <text x="1060" y="861" font-size="12" fill="#94A3B8">Idempotent ingestion with data-quality rules —</text>
-  <text x="1060" y="878" font-size="12" fill="#94A3B8">auto-scaling serverless compute</text>
+  <rect x="764" y="795" width="328" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <circle cx="802" cy="828" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <circle cx="826" cy="820" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <circle cx="818" cy="848" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <path d="M802 831 L814 844 M804 830 L822 823" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <text x="836" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Automation and CI/CD</text>
+  <text x="836" y="861" font-size="12" fill="#94A3B8">Every change flows through Git and</text>
+  <text x="836" y="878" font-size="12" fill="#94A3B8">GitHub Actions deploys</text>
+
+  <rect x="1116" y="795" width="330" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <circle cx="1146" cy="842" r="9" fill="none" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="1146" cy="842" r="3.5" fill="none" stroke="#F59E0B" stroke-width="2"/>
+  <path d="M1146 828 L1146 833 M1146 851 L1146 856 M1132 842 L1137 842 M1155 842 L1160 842" stroke="#F59E0B" stroke-width="2"/>
+  <text x="1180" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Operational resilience</text>
+  <text x="1180" y="861" font-size="12" fill="#94A3B8">Idempotent ingestion with</text>
+  <text x="1180" y="878" font-size="12" fill="#94A3B8">data-quality rules, auto-scaling</text>
 
   <text x="750" y="952" font-size="11" fill="#475569" text-anchor="middle">MOE Network Quality Visibility · Streaming platform · December 2026</text>
 </svg>
