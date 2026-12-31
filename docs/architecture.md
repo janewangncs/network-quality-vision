@@ -6,7 +6,7 @@
 
 *(`architecture-diagram.svg` — a single self-contained image suitable for slides and documents)*
 
-*(`architecture-onepager.pptx` — the same architecture as a single editable PowerPoint slide)*
+*(`architecture-onepager.pptx` — two editable PowerPoint slides: the architecture diagram and the architecture described in words)*
 
 ## Technical diagrams
 
