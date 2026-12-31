@@ -1,5 +1,13 @@
 # NetVision — Architecture Diagrams
 
+## Client-facing overview
+
+![NetVision solution architecture](architecture-diagram.svg)
+
+*(`architecture-diagram.svg` — a single self-contained image suitable for slides and documents)*
+
+## Technical diagrams
+
 Rendered automatically by GitHub (Mermaid). See the [README](../README.md) for the
 CI/CD workflow and local commands.
 

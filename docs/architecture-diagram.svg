@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 980" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#22D3EE"/>
+    </marker>
+    <marker id="arw3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#818CF8"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C1224"/>
+      <stop offset="1" stop-color="#0B0F19"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1500" height="980" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="60" y="68" font-size="28" font-weight="700" fill="#F1F5F9">MOE NetVision — Solution Architecture</text>
+  <text x="60" y="96" font-size="15" fill="#94A3B8">Streaming network quality and application visibility for Singapore schools</text>
+  <rect x="1206" y="44" width="234" height="30" rx="15" fill="#0F172A" stroke="#1E293B"/>
+  <text x="1323" y="63" font-size="12" fill="#CBD5E1" text-anchor="middle">Prepared for MOE · December 2026</text>
+
+  <!-- Stat chips -->
+  <rect x="60" y="126" width="150" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="135" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">12 schools · 5 zones</text>
+  <rect x="224" y="126" width="160" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="304" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">5 data source feeds</text>
+  <rect x="398" y="126" width="236" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="516" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">5-minute end-to-end freshness</text>
+  <rect x="648" y="126" width="204" height="28" rx="14" fill="#0F172A" stroke="#1E293B"/>
+  <text x="750" y="144" font-size="12" fill="#CBD5E1" text-anchor="middle">Fully automated via CI/CD</text>
+
+  <!-- ================= Column 1 : Source systems ================= -->
+  <rect x="60" y="195" width="260" height="470" rx="14" fill="#0F1523" stroke="#1E293B"/>
+  <text x="190" y="220" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2" text-anchor="middle">SOURCE SYSTEMS</text>
+
+  <rect x="76" y="235" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="92" y="263" font-size="13" font-weight="600" fill="#E5E7EB">Network telemetry</text>
+  <text x="92" y="283" font-size="11" fill="#94A3B8">latency · packet loss · jitter</text>
+
+  <rect x="76" y="317" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="92" y="345" font-size="13" font-weight="600" fill="#E5E7EB">Application traffic</text>
+  <text x="92" y="365" font-size="11" fill="#94A3B8">per-app bandwidth (SLS, Teams, Zoom)</text>
+
+  <rect x="76" y="399" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="92" y="427" font-size="13" font-weight="600" fill="#E5E7EB">School directory</text>
+  <text x="92" y="447" font-size="11" fill="#94A3B8">12 schools · zones · geolocation</text>
+
+  <rect x="76" y="481" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="92" y="509" font-size="13" font-weight="600" fill="#E5E7EB">ISP and inventory</text>
+  <text x="92" y="529" font-size="11" fill="#94A3B8">circuits · gateways</text>
+
+  <rect x="76" y="563" width="228" height="70" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="92" y="591" font-size="13" font-weight="600" fill="#E5E7EB">Incidents and alerts</text>
+  <text x="92" y="611" font-size="11" fill="#94A3B8">ITSM / ServiceNow feed</text>
+
+  <!-- ================= Column 2 : Streaming data platform ================= -->
+  <rect x="400" y="195" width="300" height="470" rx="14" fill="#0F1523" stroke="#1E293B"/>
+  <text x="550" y="220" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2" text-anchor="middle">STREAMING DATA PLATFORM</text>
+  <rect x="420" y="233" width="260" height="26" rx="13" fill="#0B1322" stroke="#164E63"/>
+  <text x="550" y="250" font-size="12" fill="#7DD3FC" text-anchor="middle">Databricks Lakeflow · serverless</text>
+
+  <rect x="415" y="280" width="270" height="64" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="447" cy="312" r="16" fill="#B87333"/>
+  <text x="447" y="317" font-size="13" font-weight="700" fill="#1C1917" text-anchor="middle">B</text>
+  <text x="475" y="307" font-size="13" font-weight="600" fill="#E5E7EB">Bronze</text>
+  <text x="475" y="326" font-size="11" fill="#94A3B8">Raw events captured continuously</text>
+
+  <line x1="550" y1="350" x2="550" y2="380" stroke="#22D3EE" stroke-width="2" marker-end="url(#arw)"/>
+
+  <rect x="415" y="386" width="270" height="64" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="447" cy="418" r="16" fill="#C0C0C0"/>
+  <text x="447" y="423" font-size="13" font-weight="700" fill="#1C1917" text-anchor="middle">S</text>
+  <text x="475" y="413" font-size="13" font-weight="600" fill="#E5E7EB">Silver</text>
+  <text x="475" y="432" font-size="11" fill="#94A3B8">Validated with data-quality rules</text>
+
+  <line x1="550" y1="456" x2="550" y2="486" stroke="#22D3EE" stroke-width="2" marker-end="url(#arw)"/>
+
+  <rect x="415" y="492" width="270" height="64" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="447" cy="524" r="16" fill="#F59E0B"/>
+  <text x="447" y="529" font-size="13" font-weight="700" fill="#1C1917" text-anchor="middle">G</text>
+  <text x="475" y="519" font-size="13" font-weight="600" fill="#E5E7EB">Gold</text>
+  <text x="475" y="538" font-size="11" fill="#94A3B8">Business-ready analytical views</text>
+
+  <text x="550" y="595" font-size="12" fill="#94A3B8" text-anchor="middle">Refreshed automatically every 5 minutes</text>
+  <text x="550" y="613" font-size="11" fill="#64748B" text-anchor="middle">idempotent · exactly-once ingestion</text>
+
+  <!-- ================= Column 3 : Governed data hub ================= -->
+  <rect x="780" y="195" width="280" height="470" rx="14" fill="#0F1523" stroke="#1E293B"/>
+  <text x="920" y="220" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2" text-anchor="middle">GOVERNED DATA HUB</text>
+
+  <path d="M810 252 L810 300 A110 18 0 0 0 1030 300 L1030 252" fill="#0F172A" stroke="#22D3EE" stroke-opacity="0.45"/>
+  <ellipse cx="920" cy="252" rx="110" ry="18" fill="#0F172A" stroke="#22D3EE" stroke-opacity="0.45"/>
+  <text x="920" y="275" font-size="14" font-weight="700" fill="#E2E8F0" text-anchor="middle">Unity Catalog</text>
+  <text x="920" y="294" font-size="10.5" fill="#94A3B8" text-anchor="middle">single source of truth</text>
+
+  <rect x="800" y="335" width="240" height="44" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="820" cy="357" r="5" fill="#F87171"/>
+  <text x="836" y="362" font-size="12.5" fill="#E5E7EB">Live school health and severity</text>
+
+  <rect x="800" y="389" width="240" height="44" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="820" cy="411" r="5" fill="#22D3EE"/>
+  <text x="836" y="416" font-size="12.5" fill="#E5E7EB">Hourly quality trends</text>
+
+  <rect x="800" y="443" width="240" height="44" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="820" cy="465" r="5" fill="#10B981"/>
+  <text x="836" y="470" font-size="12.5" fill="#E5E7EB">App usage by school and hour</text>
+
+  <rect x="800" y="497" width="240" height="44" rx="10" fill="#111827" stroke="#1E293B"/>
+  <circle cx="820" cy="519" r="5" fill="#818CF8"/>
+  <text x="836" y="524" font-size="12.5" fill="#E5E7EB">Incident actions (audit trail)</text>
+
+  <text x="920" y="585" font-size="12" fill="#94A3B8" text-anchor="middle">Unified access control · auditing</text>
+  <text x="920" y="603" font-size="11" fill="#64748B" text-anchor="middle">lineage across every table</text>
+
+  <!-- ================= Column 4 : NetVision dashboard ================= -->
+  <text x="1290" y="220" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2" text-anchor="middle">NETVISION DASHBOARD</text>
+
+  <rect x="1140" y="235" width="300" height="390" rx="12" fill="#0D1220" stroke="#1E293B"/>
+  <rect x="1140" y="235" width="300" height="26" rx="12" fill="#111827"/>
+  <rect x="1140" y="250" width="300" height="11" fill="#111827"/>
+  <circle cx="1158" cy="248" r="3.5" fill="#F87171"/>
+  <circle cx="1172" cy="248" r="3.5" fill="#FBBF24"/>
+  <circle cx="1186" cy="248" r="3.5" fill="#34D399"/>
+  <rect x="1202" y="240" width="224" height="16" rx="8" fill="#0B0F19"/>
+  <text x="1212" y="252" font-size="9.5" fill="#64748B" font-family="'JetBrains Mono', monospace">netvision-dashboard</text>
+
+  <rect x="1152" y="272" width="88" height="44" rx="8" fill="#0F172A" stroke="#1E293B"/>
+  <text x="1196" y="292" font-size="15" font-weight="700" fill="#F87171" text-anchor="middle">3/12</text>
+  <text x="1196" y="308" font-size="8.5" fill="#94A3B8" text-anchor="middle">schools impacted</text>
+  <rect x="1248" y="272" width="88" height="44" rx="8" fill="#0F172A" stroke="#1E293B"/>
+  <text x="1292" y="292" font-size="15" font-weight="700" fill="#22D3EE" text-anchor="middle">West</text>
+  <text x="1292" y="308" font-size="8.5" fill="#94A3B8" text-anchor="middle">worst zone</text>
+  <rect x="1344" y="272" width="88" height="44" rx="8" fill="#0F172A" stroke="#1E293B"/>
+  <text x="1388" y="292" font-size="15" font-weight="700" fill="#F59E0B" text-anchor="middle">2.8 Gbps</text>
+  <text x="1388" y="308" font-size="8.5" fill="#94A3B8" text-anchor="middle">top driver: SLS</text>
+
+  <path d="M1180 400 C 1200 350 1290 340 1340 365 C 1390 390 1410 420 1390 445 C 1370 470 1300 465 1240 455 C 1185 445 1165 440 1180 400 Z" fill="#0F172A" stroke="#164E63"/>
+  <circle cx="1255" cy="385" r="9" fill="none" stroke="#F87171" stroke-opacity="0.5"/>
+  <circle cx="1255" cy="385" r="5" fill="#F87171"/>
+  <circle cx="1330" cy="415" r="5" fill="#FBBF24"/>
+  <circle cx="1375" cy="395" r="5" fill="#34D399"/>
+  <circle cx="1290" cy="432" r="5" fill="#FBBF24"/>
+
+  <line x1="1150" y1="575" x2="1430" y2="575" stroke="#1E293B"/>
+  <rect x="1160" y="535" width="22" height="40" fill="#06B6D4"/>
+  <rect x="1184" y="505" width="22" height="70" fill="#818CF8"/>
+  <rect x="1208" y="480" width="22" height="95" fill="#10B981"/>
+  <rect x="1232" y="520" width="22" height="55" fill="#38BDF8"/>
+  <rect x="1256" y="545" width="22" height="30" fill="#F59E0B"/>
+  <rect x="1280" y="498" width="22" height="77" fill="#F43F5E"/>
+  <rect x="1304" y="528" width="22" height="47" fill="#06B6D4"/>
+  <rect x="1328" y="512" width="22" height="63" fill="#818CF8"/>
+  <polyline points="1155,512 1200,505 1245,515 1290,500 1335,510 1425,498" fill="none" stroke="#E5E7EB" stroke-width="2"/>
+  <text x="1290" y="597" font-size="9.5" fill="#64748B" text-anchor="middle">hourly app usage vs average latency</text>
+
+  <rect x="1165" y="645" width="250" height="36" rx="18" fill="#0F172A" stroke="#1E293B"/>
+  <circle cx="1190" cy="660" r="6" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <path d="M1180 674 a10 8 0 0 1 20 0" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <text x="1212" y="668" font-size="12.5" fill="#E5E7EB">MOE NetOps · Zone IT teams</text>
+
+  <!-- ================= Flow arrows ================= -->
+  <line x1="326" y1="430" x2="393" y2="430" stroke="#22D3EE" stroke-width="2" marker-end="url(#arw)"/>
+  <text x="360" y="418" font-size="11" fill="#7DD3FC" text-anchor="middle">streaming</text>
+
+  <line x1="706" y1="430" x2="773" y2="430" stroke="#22D3EE" stroke-width="2" marker-end="url(#arw)"/>
+  <text x="740" y="418" font-size="11" fill="#7DD3FC" text-anchor="middle">every 5 min</text>
+
+  <line x1="1066" y1="430" x2="1133" y2="430" stroke="#22D3EE" stroke-width="2" marker-end="url(#arw)"/>
+  <text x="1100" y="418" font-size="11" fill="#7DD3FC" text-anchor="middle">live SQL</text>
+
+  <!-- Write-back path -->
+  <path d="M1170 628 L1170 696 Q1170 706 1160 706 L200 706 Q190 706 190 696 L190 650" fill="none" stroke="#818CF8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arw3)"/>
+  <text x="680" y="698" font-size="12" fill="#94A3B8" text-anchor="middle">Acknowledge / Escalate actions write back to the incident record</text>
+
+  <!-- ================= Footer : platform foundations ================= -->
+  <text x="60" y="778" font-size="12" font-weight="700" fill="#22D3EE" letter-spacing="2">PLATFORM FOUNDATIONS</text>
+
+  <rect x="60" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <path d="M90 818 L108 825 L108 845 C108 855 100 862 90 866 C80 862 72 855 72 845 L72 825 Z" fill="none" stroke="#34D399" stroke-width="2"/>
+  <text x="130" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Security and governance</text>
+  <text x="130" y="861" font-size="12" fill="#94A3B8">Unity Catalog access control and auditing —</text>
+  <text x="130" y="878" font-size="12" fill="#94A3B8">one governed source of truth for all data</text>
+
+  <rect x="530" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <circle cx="88" cy="828" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <circle cx="112" cy="820" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <circle cx="104" cy="848" r="4" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <path d="M90 831 L102 844 M92 830 L110 823" fill="none" stroke="#22D3EE" stroke-width="2"/>
+  <text x="130" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Automation and CI/CD</text>
+  <text x="130" y="861" font-size="12" fill="#94A3B8">Every change flows through Git and GitHub Actions —</text>
+  <text x="130" y="878" font-size="12" fill="#94A3B8">one command deploys the entire platform</text>
+
+  <rect x="1000" y="795" width="446" height="120" rx="12" fill="#0F1523" stroke="#1E293B"/>
+  <circle cx="90" cy="842" r="9" fill="none" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="90" cy="842" r="3.5" fill="none" stroke="#F59E0B" stroke-width="2"/>
+  <path d="M90 828 L90 833 M90 851 L90 856 M76 842 L81 842 M99 842 L104 842" stroke="#F59E0B" stroke-width="2"/>
+  <text x="130" y="840" font-size="14" font-weight="700" fill="#E2E8F0">Operational resilience</text>
+  <text x="130" y="861" font-size="12" fill="#94A3B8">Idempotent ingestion with data-quality rules —</text>
+  <text x="130" y="878" font-size="12" fill="#94A3B8">auto-scaling serverless compute</text>
+
+  <text x="750" y="952" font-size="11" fill="#475569" text-anchor="middle">MOE NetVision · Streaming network quality platform · December 2026</text>
+</svg>
